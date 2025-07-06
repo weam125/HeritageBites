@@ -51,5 +51,10 @@
   "savedRecipesCount": "Saved Recipes",
   "addNewRecipe": "Add New Recipe",
   "noRecipesFound": "No recipes found.",
-  "myRecipes":"My Recipes"
+  "myRecipes":"My Recipes",
+  "editRecipe": "Edit Recipe",
+  "updateRecipe": "Update Recipe",
+  "recipeUpdated": "Recipe updated successfully.",
+  "recipeAdded": "Recipe added successfully.",
+  "failedToSaveRecipe": "Failed to save recipe."
 }

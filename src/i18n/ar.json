@@ -51,5 +51,10 @@
   "savedRecipesCount": "عدد الوصفات المحفوظة",
   "addNewRecipe": "إضافة وصفة جديدة",
   "noRecipesFound": "لم يتم العثور على وصفات.",
-  "myRecipes":"وصفاتي"
+  "myRecipes":"وصفاتي",
+  "editRecipe": "تعديل الوصفة",
+  "updateRecipe": "تحديث الوصفة",
+  "recipeUpdated": "تم تحديث الوصفة بنجاح.",
+  "recipeAdded": "تمت إضافة الوصفة بنجاح.",
+  "failedToSaveRecipe": "فشل في حفظ الوصفة."
 }

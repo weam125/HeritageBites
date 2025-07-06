@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, TextInput, Image, Alert, ActivityIndicator, Modal } from 'react-native';
+import { View, Text, FlatList, TextInput, Image, Alert, ActivityIndicator, Modal, TouchableOpacity } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { collection, addDoc, getDocs, query, where, deleteDoc, doc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, query, where, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { auth, db, storage } from '../../../firebaseConfig';
 import uuid from 'react-native-uuid';
 
 import CustomButton from '../../components/CustomButton';
 import { useTranslation } from 'react-i18next';
-import { useAppTheme  } from '../../context/ThemeContext';
+import { useAppTheme } from '../../context/ThemeContext';
 import createMyRecipesStyles from './styles';
+
 interface Recipe {
   id: string;
   title: string;
@@ -24,8 +25,10 @@ export default function MyRecipesScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [editingRecipeId, setEditingRecipeId] = useState<string | null>(null);
+
   const { t } = useTranslation();
- const { theme } = useAppTheme();
+  const { theme } = useAppTheme();
   const styles = createMyRecipesStyles(theme);
 
   useEffect(() => {
@@ -36,6 +39,7 @@ export default function MyRecipesScreen() {
     setTitle('');
     setDescription('');
     setImageUri(null);
+    setEditingRecipeId(null);
   };
 
   const fetchRecipes = async () => {
@@ -57,41 +61,6 @@ export default function MyRecipesScreen() {
     }
   };
 
-  const handleAddRecipe = async () => {
-    if (!title || !description || !imageUri) {
-      Alert.alert(t('validation'), t('fillAllFieldsSelectImage'));
-      return;
-    }
-    setLoading(true);
-    try {
-      const userId = auth.currentUser?.uid;
-      const imageId = uuid.v4().toString();
-      const imageRef = ref(storage, `recipes/${userId}/${imageId}.jpg`);
-      const response = await fetch(imageUri);
-      const blob = await response.blob();
-      await uploadBytes(imageRef, blob);
-      const downloadURL = await getDownloadURL(imageRef);
-
-      await addDoc(collection(db, 'recipes'), {
-        userId,
-        title,
-        description,
-        imageUrl: downloadURL,
-        createdAt: new Date(),
-      });
-
-      Alert.alert(t('success'), t('recipeAdded'));
-      resetForm();
-      setModalVisible(false);
-      fetchRecipes();
-    } catch (error) {
-      console.error('Error adding recipe:', error);
-      Alert.alert(t('error'), t('failedToAddRecipe'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handlePickImage = () => {
     launchImageLibrary({ mediaType: 'photo', quality: 0.7 }, (response) => {
       if (response.didCancel) {
@@ -99,11 +68,79 @@ export default function MyRecipesScreen() {
       } else if (response.errorMessage) {
         console.log('ImagePicker Error: ', response.errorMessage);
       } else if (response.assets && response.assets.length > 0) {
-        const selectedAsset = response.assets[0];
-        console.log('Selected image URI:', selectedAsset.uri);
-        setImageUri(selectedAsset.uri || null);
+        setImageUri(response.assets[0].uri || null);
       }
     });
+  };
+
+  const handleSaveRecipe = async () => {
+    if (!title || !description || !imageUri) {
+      Alert.alert(t('validation'), t('fillAllFieldsSelectImage'));
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const userId = auth.currentUser?.uid;
+
+      if (editingRecipeId) {
+        // update existing recipe
+        const recipeRef = doc(db, 'recipes', editingRecipeId);
+
+        let updatedFields: Partial<Recipe> = {
+          title,
+          description,
+        };
+
+        if (imageUri && !imageUri.startsWith('http')) {
+          const imageId = uuid.v4().toString();
+          const imageRef = ref(storage, `recipes/${userId}/${imageId}.jpg`);
+          const response = await fetch(imageUri);
+          const blob = await response.blob();
+          await uploadBytes(imageRef, blob);
+          const downloadURL = await getDownloadURL(imageRef);
+          updatedFields.imageUrl = downloadURL;
+        }
+
+        await updateDoc(recipeRef, updatedFields);
+        Alert.alert(t('success'), t('recipeUpdated'));
+      } else {
+        // add new recipe
+        const imageId = uuid.v4().toString();
+        const imageRef = ref(storage, `recipes/${userId}/${imageId}.jpg`);
+        const response = await fetch(imageUri);
+        const blob = await response.blob();
+        await uploadBytes(imageRef, blob);
+        const downloadURL = await getDownloadURL(imageRef);
+
+        await addDoc(collection(db, 'recipes'), {
+          userId,
+          title,
+          description,
+          imageUrl: downloadURL,
+          createdAt: new Date(),
+        });
+
+        Alert.alert(t('success'), t('recipeAdded'));
+      }
+
+      resetForm();
+      setModalVisible(false);
+      fetchRecipes();
+    } catch (error) {
+      console.error('Error saving recipe:', error);
+      Alert.alert(t('error'), t('failedToSaveRecipe'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEditRecipe = (recipe: Recipe) => {
+    setTitle(recipe.title);
+    setDescription(recipe.description);
+    setImageUri(recipe.imageUrl);
+    setEditingRecipeId(recipe.id);
+    setModalVisible(true);
   };
 
   const handleDeleteRecipe = async (recipeId: string, imageUrl: string) => {
@@ -154,25 +191,29 @@ export default function MyRecipesScreen() {
           data={recipes}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <View style={styles.card}>
-              <Image source={{ uri: item.imageUrl }} style={styles.image} />
-              <View style={styles.infoContainer}>
-                <Text style={styles.title}>{item.title}</Text>
-                <CustomButton
-                  title={t('deleteRecipe')}
-                  onPress={() => handleDeleteRecipe(item.id, item.imageUrl)}
-                  style={{ right: 10 }}
-                />
+            <TouchableOpacity onPress={() => handleEditRecipe(item)}>
+              <View style={styles.card}>
+                <Image source={{ uri: item.imageUrl }} style={styles.image} />
+                <View style={styles.infoContainer}>
+                  <Text style={styles.title}>{item.title}</Text>
+                  <CustomButton
+                    title={t('deleteRecipe')}
+                    onPress={() => handleDeleteRecipe(item.id, item.imageUrl)}
+                    style={{ right: 10 }}
+                  />
+                </View>
+                <Text style={styles.description}>{item.description}</Text>
               </View>
-              <Text style={styles.description}>{item.description}</Text>
-            </View>
+            </TouchableOpacity>
           )}
         />
       )}
 
       <Modal visible={modalVisible} animationType="slide">
         <View style={styles.modalContainer}>
-          <Text style={styles.modalTitle}>{t('addRecipe')}</Text>
+          <Text style={styles.modalTitle}>
+            {editingRecipeId ? t('editRecipe') : t('addRecipe')}
+          </Text>
           <TextInput
             placeholder={t('title')}
             value={title}
@@ -184,10 +225,9 @@ export default function MyRecipesScreen() {
             placeholder={t('description')}
             value={description}
             onChangeText={setDescription}
-            style={[styles.inputdesc, { height: 120, textAlignVertical: 'top' }]}
+            style={styles.inputdesc}
             placeholderTextColor="#888"
             multiline
-            numberOfLines={6}
           />
           {imageUri && (
             <Image
@@ -199,7 +239,10 @@ export default function MyRecipesScreen() {
           <CustomButton title={t('addImage')} onPress={handlePickImage} />
           <View style={styles.modalButtons}>
             <CustomButton title={t('cancel')} onPress={() => { resetForm(); setModalVisible(false); }} />
-            <CustomButton title={t('addRecipe')} onPress={handleAddRecipe} />
+            <CustomButton
+              title={editingRecipeId ? t('updateRecipe') : t('addRecipe')}
+              onPress={handleSaveRecipe}
+            />
           </View>
         </View>
       </Modal>

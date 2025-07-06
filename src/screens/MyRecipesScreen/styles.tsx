@@ -39,6 +39,7 @@ const createMyRecipesStyles = (theme: ThemeType) =>
       fontSize: 14,
       color: theme.textSecondary,
       left: 10,
+      marginBottom:10
     },
     modalContainer: {
       flex: 1,
