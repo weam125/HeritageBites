@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "866023629092",
+    "project_id": "heritagebites-e9323",
+    "storage_bucket": "heritagebites-e9323.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:866023629092:android:0302ed3ab6b8adc24693b1",
+        "android_client_info": {
+          "package_name": "com.heritagebites.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCuryrGAaCdzjfgHMIVNKsJtLXXHY842Ok"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

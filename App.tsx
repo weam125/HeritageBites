@@ -1,28 +1,40 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { useEffect, useState } from 'react';
+import { NavigationContainer, DefaultTheme, DarkTheme as NavigationDarkTheme } from '@react-navigation/native';
+import AuthNavigator from './src/components/AuthNavigator';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ThemeProvider, useAppTheme } from './src/context/ThemeContext';
+import { I18nextProvider } from 'react-i18next';
+import i18n, { loadLanguage } from './src/i18n/i18n';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+const AppContent = () => {
+  const { mode } = useAppTheme();
+  return (
+    <NavigationContainer theme={mode === 'dark' ? NavigationDarkTheme : DefaultTheme}>
+      <AuthNavigator />
+    </NavigationContainer>
+  );
+};
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+export default function App() {
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    const initialize = async () => {
+      await loadLanguage();
+      setI18nReady(true);
+    };
+    initialize();
+  }, []);
+
+  if (!i18nReady) return null; // or a loader
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
+    <ThemeProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <I18nextProvider i18n={i18n}>
+          <AppContent />
+        </I18nextProvider>
+      </GestureHandlerRootView>
+    </ThemeProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
