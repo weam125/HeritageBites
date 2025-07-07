@@ -51,10 +51,15 @@
   "savedRecipesCount": "Saved Recipes",
   "addNewRecipe": "Add New Recipe",
   "noRecipesFound": "No recipes found.",
-  "myRecipes":"My Recipes",
+  "myRecipes": "My Recipes",
   "editRecipe": "Edit Recipe",
   "updateRecipe": "Update Recipe",
   "recipeUpdated": "Recipe updated successfully.",
   "recipeAdded": "Recipe added successfully.",
-  "failedToSaveRecipe": "Failed to save recipe."
+  "failedToSaveRecipe": "Failed to save recipe.",
+  "changePassword": "Change Password",
+  "passwordReset": "Password Reset",
+  "passwordResetEmailSent": "A password reset email has been sent to {{email}}.",
+  "passwordResetFailed": "Failed to send password reset email. Please try again.",
+  "noUserLoggedIn": "No user is currently logged in."
 }

@@ -51,10 +51,15 @@
   "savedRecipesCount": "عدد الوصفات المحفوظة",
   "addNewRecipe": "إضافة وصفة جديدة",
   "noRecipesFound": "لم يتم العثور على وصفات.",
-  "myRecipes":"وصفاتي",
+  "myRecipes": "وصفاتي",
   "editRecipe": "تعديل الوصفة",
   "updateRecipe": "تحديث الوصفة",
   "recipeUpdated": "تم تحديث الوصفة بنجاح.",
   "recipeAdded": "تمت إضافة الوصفة بنجاح.",
-  "failedToSaveRecipe": "فشل في حفظ الوصفة."
+  "failedToSaveRecipe": "فشل في حفظ الوصفة.",
+  "changePassword": "تغيير كلمة المرور",
+  "passwordReset": "إعادة تعيين كلمة المرور",
+  "passwordResetEmailSent": "تم إرسال بريد لإعادة تعيين كلمة المرور إلى {{email}}.",
+  "passwordResetFailed": "فشل في إرسال بريد إعادة تعيين كلمة المرور. حاول مرة أخرى.",
+  "noUserLoggedIn": "لا يوجد مستخدم مسجل الدخول حالياً."
 }

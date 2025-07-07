@@ -11,10 +11,10 @@ export type AuthStackParamList = {
   SignIn: undefined;
   SignUp: undefined;
   MainTabs: undefined;
-  RecipeDetailsScreen:{ idMeal: string };
-  MyRecipesScreen:undefined;
+  RecipeDetailsScreen: { idMeal: string };
+  MyRecipesScreen: undefined;
   // BarcodeScannerScreen:undefined;
-   RecipesScreen: { scannedIngredient?: string }; //
+  RecipesScreen: { scannedIngredient?: string }; //
 };
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
@@ -22,13 +22,41 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 export default function AuthNavigator() {
   return (
     <Stack.Navigator initialRouteName="SignIn">
-      <Stack.Screen name="SignIn" component={SignInScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="SignUp" component={SignUpScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="RecipesScreen" component={RecipesScreen} options={{ headerShown: true }} />
-      <Stack.Screen name="RecipeDetailsScreen" component={RecipeDetailsScreen} options={{ headerShown: true }} />
-      <Stack.Screen name="MyRecipesScreen" component={MyRecipesScreen} options={{ headerShown: true }} />
- {/* <Stack.Screen name="BarcodeScannerScreen" component={BarcodeScannerScreen} options={{ headerShown: true }} /> */}
-      <Stack.Screen name="MainTabs" component={BottomTabs} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="SignIn"
+        component={SignInScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="SignUp"
+        component={SignUpScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="RecipesScreen"
+        component={RecipesScreen}
+        options={{ headerShown: true }}
+      />
+      <Stack.Screen
+        name="RecipeDetailsScreen"
+        component={RecipeDetailsScreen}
+        options={{ headerShown: true }}
+      />
+      <Stack.Screen
+        name="MyRecipesScreen"
+        component={MyRecipesScreen}
+        options={{ headerShown: true }}
+      />
+      {/* <Stack.Screen
+        name="BarcodeScannerScreen"
+        component={BarcodeScannerScreen}
+        options={{ headerShown: true }}
+      /> */}
+      <Stack.Screen
+        name="MainTabs"
+        component={BottomTabs}
+        options={{ headerShown: false }}
+      />
     </Stack.Navigator>
   );
 }

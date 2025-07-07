@@ -8,6 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { AuthStackParamList } from '../../components/AuthNavigator';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme  } from '../../context/ThemeContext';
+import { sendPasswordResetEmail } from 'firebase/auth';
 
 export default function ProfileScreen() {
   const [email, setEmail] = useState<string | null>(null);
@@ -44,6 +45,26 @@ const styles = createProfileStyles(theme);
 
     fetchProfileData();
   }, []);
+  const handleChangePassword = async () => {
+  const user = auth.currentUser;
+  if (!user || !user.email) {
+    Alert.alert(t('error'), t('noUserLoggedIn'));
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, user.email);
+
+    Alert.alert(
+      t('passwordReset'),
+      t('passwordResetEmailSent', { email: user.email })
+    );
+  } catch (error) {
+    console.error('Password reset error:', error);
+    Alert.alert(t('error'), t('passwordResetFailed'));
+  }
+};
+
 
   const handleLogout = async () => {
     try {
@@ -74,8 +95,11 @@ const styles = createProfileStyles(theme);
       <Text style={styles.category}>{savedCount !== null ? savedCount : t('loading')}</Text>
 
       <View style={{ marginTop: 24 }}>
-        <Button title={t('logout')} onPress={handleLogout} color="#FF5722" />
-      </View>
+  <Button title={t('changePassword')} onPress={handleChangePassword} color="#FF9800" />
+  <View style={{ height: 12 }} />
+  <Button title={t('logout')} onPress={handleLogout} color="#FF5722" />
+</View>
+
     </View>
   );
 }
